@@ -27,6 +27,13 @@ const getPairs = async () => {
     symValJ[symbol] = { bidPrice: 0, askPrice: 0 };
   });
 
+  const sMap = {};
+  eInfo.symbols.forEach((d) => {
+    if (d.status !== 'TRADING') return;
+    if (!sMap[d.baseAsset]) sMap[d.baseAsset] = {};
+    sMap[d.baseAsset][d.quoteAsset] = d.symbol;
+  });
+
   let s1 = symbols,
     s2 = symbols,
     s3 = symbols;
@@ -34,40 +41,38 @@ const getPairs = async () => {
     s2.forEach((d2) => {
       s3.forEach((d3) => {
         if (!(d1 == d2 || d2 == d3 || d3 == d1)) {
-          let lv1 = [],
-            lv2 = [],
-            lv3 = [],
+          let lv1 = null,
+            lv2 = null,
+            lv3 = null,
             l1 = '',
             l2 = '',
             l3 = '';
-          if (symValJ[d1 + d2]) {
-            lv1.push(d1 + d2);
+
+          if (sMap[d1] && sMap[d1][d2]) {
+            lv1 = sMap[d1][d2];
             l1 = 'num';
-          }
-          if (symValJ[d2 + d1]) {
-            lv1.push(d2 + d1);
+          } else if (sMap[d2] && sMap[d2][d1]) {
+            lv1 = sMap[d2][d1];
             l1 = 'den';
           }
 
-          if (symValJ[d2 + d3]) {
-            lv2.push(d2 + d3);
+          if (sMap[d2] && sMap[d2][d3]) {
+            lv2 = sMap[d2][d3];
             l2 = 'num';
-          }
-          if (symValJ[d3 + d2]) {
-            lv2.push(d3 + d2);
+          } else if (sMap[d3] && sMap[d3][d2]) {
+            lv2 = sMap[d3][d2];
             l2 = 'den';
           }
 
-          if (symValJ[d3 + d1]) {
-            lv3.push(d3 + d1);
+          if (sMap[d3] && sMap[d3][d1]) {
+            lv3 = sMap[d3][d1];
             l3 = 'num';
-          }
-          if (symValJ[d1 + d3]) {
-            lv3.push(d1 + d3);
+          } else if (sMap[d1] && sMap[d1][d3]) {
+            lv3 = sMap[d1][d3];
             l3 = 'den';
           }
 
-          if (lv1.length && lv2.length && lv3.length) {
+          if (lv1 && lv2 && lv3) {
             pairs.push({
               l1: l1,
               l2: l2,
@@ -75,9 +80,9 @@ const getPairs = async () => {
               d1: d1,
               d2: d2,
               d3: d3,
-              lv1: lv1[0],
-              lv2: lv2[0],
-              lv3: lv3[0],
+              lv1: lv1,
+              lv2: lv2,
+              lv3: lv3,
               value: -100,
               tpath: '',
             });
